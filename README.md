@@ -12,6 +12,11 @@ Opens a palette with the Material colors
 
 <img width="864" height="672" alt="Enregistrement 2026-11-16 111506" src="https://github.com/user-attachments/assets/866d2f96-c6fa-4650-bad1-7dcbf722eb39" />
 
+# Custom color bar :
+
+https://github.com/user-attachments/assets/54dcdd8c-00fb-4c95-a6c9-5d1441aba8ad
+
+
 # Installation
 
 > [!WARNING]
