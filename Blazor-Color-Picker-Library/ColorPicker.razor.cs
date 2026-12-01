@@ -11,7 +11,7 @@ public partial class ColorPicker
 
     private ColorPickerParameters Parameters { get; set; } = new();
 
-    private TaskCompletionSource<PickerResult>? Tcs { get; set; }
+    private TaskCompletionSource<ColorPickerResult>? Tcs { get; set; }
 
     private bool IsVisible { get; set; }
 
@@ -133,9 +133,37 @@ public partial class ColorPicker
     private string _intensityTrack = string.Empty;
     private string _hueTrack = string.Empty;
 
-    private string AdjustCssClass => Parameters.ShowIntensitySlider
-        ? "color-picker-adjust color-picker-adjust-with-intensity"
-        : "color-picker-adjust";
+    private string AdjustCssClass
+    {
+        get
+        {
+            var layout = Parameters.ShowIntensitySlider
+                ? "color-picker-adjust color-picker-adjust-with-intensity"
+                : HasCustomBar
+                    ? "color-picker-adjust color-picker-adjust-with-toggle"
+                    : "color-picker-adjust";
+
+            return _pickingSlot is null ? layout : layout + " color-picker-picking";
+        }
+    }
+
+    // ---- Custom color bar (default Material palette only) ----
+
+    private bool HasCustomBar => IsDefaultPalette && Parameters.ShowCustomColorBar;
+
+    /// <summary>Slots of the bar (null = empty). Never mutated: each change creates a new array.</summary>
+    private string?[] _customColors = [];
+    private bool _customBarExpanded;
+    /// <summary>Empty slot waiting for a palette color (pipette mode), or null.</summary>
+    private int? _pickingSlot;
+
+    private string BarToggleCssClass => _customBarExpanded
+        ? "color-picker-bar-toggle color-picker-bar-toggle-expanded"
+        : "color-picker-bar-toggle";
+
+    private string BarToggleLabel => _customBarExpanded ? "Hide custom colors" : "Show custom colors";
+
+    private IReadOnlyList<string?>? CustomColorsResult => HasCustomBar ? _customColors : null;
 
     protected override void OnInitialized()
     {
@@ -145,10 +173,10 @@ public partial class ColorPicker
         }
     }
 
-    private Task<PickerResult> ShowColorPicker(ColorPickerParameters parameters)
+    private Task<ColorPickerResult> ShowColorPicker(ColorPickerParameters parameters)
     {
         Parameters = parameters;
-        Tcs = new TaskCompletionSource<PickerResult>();
+        Tcs = new TaskCompletionSource<ColorPickerResult>();
         IsVisible = true;
 
         IsDefaultPalette = parameters.MyColorPallet is not { Length: > 0 };
@@ -160,6 +188,9 @@ public partial class ColorPicker
 
         HighlightedColor = null;
         _selected = null;
+        _pickingSlot = null;
+        _customBarExpanded = parameters.CustomColorBarExpanded;
+        _customColors = HasCustomBar ? CustomColorSlots.Normalize(parameters.CustomColors) : [];
         _intensity = PaletteChoice.NeutralIntensity;
         _hue = PaletteChoice.NeutralHue;
         _keyboardInput = false;
@@ -227,14 +258,26 @@ public partial class ColorPicker
 
     protected void KeyDown(KeyboardEventArgs e)
     {
-        if (e.Key == "Escape")
-        {
+        if (e.Key != "Escape")
+            return;
+
+        // Escape first leaves the pipette mode, then closes the palette
+        if (_pickingSlot is not null)
+            _pickingSlot = null;
+        else
             HandleCancel();
-        }
     }
 
     private void ColorClick(int index)
     {
+        if (_pickingSlot is { } slot)
+        {
+            // Pipette mode: the palette color (adjusted by the sliders) goes into the slot, the palette stays open
+            _pickingSlot = null;
+            UpdateCustomColors(CustomColorSlots.With(_customColors, slot, colors[index]));
+            return;
+        }
+
         var color = colors[index];
         PaletteChoice? choice = null;
 
@@ -247,13 +290,40 @@ public partial class ColorPicker
             Parameters.OnPaletteChoiceChanged?.Invoke(choice);
         }
 
-        Tcs?.TrySetResult(new PickerResult(color, choice));
-        Close();
+        Complete(color, choice);
     }
 
-    private void HandleCancel()
+    private void CustomColorClick(string color)
     {
-        Tcs?.TrySetResult(new PickerResult(Parameters.ColorSelected, Parameters.PaletteChoice));
+        var choice = PaletteChoice.FromHex(color);
+        if (choice is not null)
+        {
+            Parameters.OnPaletteChoiceChanged?.Invoke(choice);
+        }
+
+        Complete(color, choice);
+    }
+
+    private void CustomColorRemoved(int slot) =>
+        UpdateCustomColors(CustomColorSlots.With(_customColors, slot, null));
+
+    private void UpdateCustomColors(string?[] slots)
+    {
+        _customColors = slots;
+        Parameters.OnCustomColorsChanged?.Invoke(slots);
+    }
+
+    private void ToggleCustomBar()
+    {
+        _customBarExpanded = !_customBarExpanded;
+        _pickingSlot = null;
+    }
+
+    private void HandleCancel() => Complete(Parameters.ColorSelected, Parameters.PaletteChoice);
+
+    private void Complete(string hex, PaletteChoice? choice)
+    {
+        Tcs?.TrySetResult(new ColorPickerResult(hex, choice, CustomColorsResult));
         Close();
     }
 

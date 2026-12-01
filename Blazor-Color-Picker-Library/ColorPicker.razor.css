@@ -217,6 +217,55 @@
     border-color: #1976D3;
 }
 
+/* ---- Custom color bar ---- */
+
+/* Without the intensity slider, a 24px column is added for the chevrons and the trash; the palette spans it */
+.color-picker-adjust-with-toggle {
+    grid-template-columns: auto 24px;
+}
+
+    .color-picker-adjust-with-toggle > .color-picker-body {
+        grid-column: 1 / -1;
+    }
+
+.color-picker-bar-toggle {
+    grid-column: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #555;
+    cursor: pointer;
+}
+
+    .color-picker-bar-toggle svg {
+        transform: rotate(180deg); /* collapsed: chevrons down */
+        transition: transform 0.2s;
+    }
+
+.color-picker-bar-toggle-expanded svg {
+    transform: none; /* expanded: chevrons up */
+}
+
+.color-picker-bar-toggle:hover {
+    color: #000;
+}
+
+.color-picker-bar-toggle:focus-visible {
+    outline: 2px solid #1976D3;
+    outline-offset: -2px;
+}
+
+/* Pipette mode: an empty slot of the bar waits for a palette color (hotspot at the tip) */
+.color-picker-picking .color-picker-case,
+.color-picker-picking .color-picker-case:hover {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M2 30v-4L17 11l4 4L6 30zM14 8l10 10M21 11l5-5' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M21 11l5-5' stroke='%23fff' stroke-width='9' stroke-linecap='round'/%3E%3Cpath d='M2 30v-4L17 11l4 4L6 30z' fill='%23fff' stroke='%23000' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cpath d='M14 8l10 10' stroke='%23000' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M21 11l5-5' stroke='%23000' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E") 2 30, crosshair;
+}
+
 @media (max-width: 767px) {
     .color-picker-palette {
         /* Inverse rows and columns for portrait mode */
@@ -234,5 +283,10 @@
         /* Swap dimensions for portrait mode - uses computed or custom dimensions */
         width: var(--color-picker-mobile-width, 320px) !important;
         height: var(--color-picker-mobile-height, 608px) !important;
+    }
+
+    /* Palette + intensity slider must fit a 320px screen */
+    .color-picker-adjust-with-intensity > .color-picker-body {
+        max-width: calc(100vw - 34px);
     }
 }

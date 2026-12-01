@@ -1,0 +1,26 @@
+<div class="@BarCssClass">
+	<div class="color-picker-custom-slots" role="group" aria-label="Custom colors">
+		@for (var i = 0; i < Colors.Count; i++)
+		{
+			var index = i;
+			var color = Colors[index];
+			<button type="button"
+					class="@SlotCssClass(index, color)"
+					style="@SlotStyle(color)"
+					title="@SlotLabel(color)"
+					aria-label="@SlotLabel(color)"
+					aria-pressed="@SlotPressed(index, color)"
+					@onclick="() => SlotClick(index)"></button>
+		}
+	</div>
+	<button type="button"
+			class="@TrashCssClass"
+			title="Delete a custom color"
+			aria-label="Delete a custom color"
+			aria-pressed="@(_deleteMode ? "true" : "false")"
+			@onclick="ToggleDeleteMode">
+		<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+			<path d="M4 6h16M9 6V4h6v2M6 6l1 14h10l1-14M10 10v7M14 10v7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+		</svg>
+	</button>
+</div>

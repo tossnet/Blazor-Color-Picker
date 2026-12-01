@@ -1,0 +1,96 @@
+﻿/* Spans the whole adjust grid; same 24px right column (trash) and gap as the palette + intensity slider */
+.color-picker-custom-bar {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 24px;
+    gap: 10px;
+    min-width: 0;
+}
+
+/* One slot per palette column */
+.color-picker-custom-slots {
+    display: grid;
+    grid-template-columns: repeat(19, minmax(0, 1fr));
+    grid-auto-rows: 32px;
+    min-width: 0;
+}
+
+.color-picker-custom-slot {
+    box-sizing: border-box;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    cursor: pointer;
+}
+
+.color-picker-custom-slot-empty {
+    background-color: #FFF;
+    background-image: repeating-conic-gradient(#D6D6D6 0 25%, transparent 0 50%);
+    background-size: 12px 12px;
+}
+
+/* Empty slot waiting for a palette color: visible without hover (touch screens) */
+.color-picker-custom-slot-active {
+    box-shadow: inset 0 0 0 3px #000;
+}
+
+.color-picker-custom-slot:focus-visible {
+    outline: 2px solid #1976D3;
+    outline-offset: -2px;
+}
+
+.color-picker-custom-trash {
+    align-self: end;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 3px;
+    background: transparent;
+    color: #555;
+    cursor: pointer;
+}
+
+.color-picker-custom-trash:focus-visible {
+    outline: 2px solid #1976D3;
+    outline-offset: -2px;
+}
+
+/* Delete mode: the pressed trash stays visible on touch screens */
+.color-picker-custom-trash-active {
+    background-color: #333;
+    color: #FFF;
+}
+
+.color-picker-custom-bar-deleting .color-picker-custom-slot:not(.color-picker-custom-slot-empty) {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M4 6h16M9 6V4h6v2M6 6l1 14h10l1-14z' fill='%23fff' stroke='%23fff' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M4 6h16M9 6V4h6v2M6 6l1 14h10l1-14M10 10v7M14 10v7' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 12 12, not-allowed;
+}
+
+@media (hover: hover) {
+    .color-picker-custom-slot:not(.color-picker-custom-slot-empty):hover {
+        box-shadow: inset 0 0 0 1px #FFF;
+    }
+
+    /* Preview of the deletion: the slot shows the empty checkerboard */
+    .color-picker-custom-bar-deleting .color-picker-custom-slot:not(.color-picker-custom-slot-empty):hover {
+        background-image: repeating-conic-gradient(#D6D6D6 0 25%, #FFF 0 50%);
+        background-size: 12px 12px;
+        box-shadow: none;
+    }
+
+    .color-picker-custom-trash:not(.color-picker-custom-trash-active):hover {
+        color: #000;
+    }
+}
+
+/* Portrait palette (10 columns): the bar wraps on two rows aligned on the palette cells */
+@media (max-width: 767px) {
+    .color-picker-custom-slots {
+        grid-template-columns: repeat(10, minmax(0, 1fr));
+    }
+}

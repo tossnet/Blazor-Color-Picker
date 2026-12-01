@@ -70,7 +70,9 @@ internal static class PaletteColorMath
         "#607D8B", "#546F7A", "#465A65", "#36474F", "#273238"
     ];
 
-    internal const int CellCount = 190; // 19 columns x 10 rows
+    internal const int Columns = 19;
+    internal const int Rows = 10;
+    internal const int CellCount = Columns * Rows; // 190
 
     /// <summary>Plain-color landing at each end of a slider track (half the thumb size).</summary>
     private const int TrackPadPx = 12;

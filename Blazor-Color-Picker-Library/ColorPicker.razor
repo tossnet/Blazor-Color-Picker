@@ -13,7 +13,7 @@
 					<span class="color-picker-close-button" @onclick="HandleCancel">X</span>
 				</div>
 			}
-			@if (IsAdjustMode)
+			@if (IsAdjustMode || HasCustomBar)
 			{
 				<div class="@AdjustCssClass">
 					@Palette
@@ -44,6 +44,26 @@
 								   @onkeydown="SliderKeyDown"
 								   @onpointerdown="SliderPointerDown" />
 						</div>
+					}
+					@if (HasCustomBar)
+					{
+						<button type="button"
+								class="@BarToggleCssClass"
+								title="@BarToggleLabel"
+								aria-label="@BarToggleLabel"
+								aria-expanded="@(_customBarExpanded ? "true" : "false")"
+								@onclick="ToggleCustomBar">
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+								<path d="M6 12l6-6 6 6M6 18l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+							</svg>
+						</button>
+						@if (_customBarExpanded)
+						{
+							<CustomColorBar Colors="_customColors"
+											@bind-PickingSlot="_pickingSlot"
+											OnColorSelected="CustomColorClick"
+											OnColorRemoved="CustomColorRemoved" />
+						}
 					}
 				</div>
 			}

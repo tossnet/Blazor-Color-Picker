@@ -8,7 +8,7 @@
 
     <!-- Package metadata -->
     <PackageId>BlazorColorPicker</PackageId>
-    <Version>4.5.1</Version>
+    <Version>4.6.0</Version>
     <Authors>Christophe Peugnet</Authors>
     <Copyright>Copyright 2020-2026</Copyright>
     <Description>Opens a modal palette with the Material colors for Blazor Application</Description>
@@ -20,8 +20,8 @@
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>icon.png</PackageIcon>
     <PackageReleaseNotes>
-      4.5.1: republish of 4.5.0, whose package mistakenly contained the 4.4 binaries.
-      Optional Intensity and Hue sliders (ShowIntensitySlider, ShowHueSlider) on the Material palette, PaletteChoice state (ShowPaletteChoice, FromHex, JSON) to restore the palette exactly. IColorPickerService gains ShowPaletteChoice.
+      4.6.0: optional custom color bar under the Material palette (ShowCustomColorBar, CustomColorBarExpanded, CustomColors, OnCustomColorsChanged). IColorPickerService gains ShowColorPickerResult (with a default implementation).
+      4.5.x: optional Intensity and Hue sliders (ShowIntensitySlider, ShowHueSlider) on the Material palette, PaletteChoice state (ShowPaletteChoice, FromHex, JSON) to restore the palette exactly. IColorPickerService gains ShowPaletteChoice.
     </PackageReleaseNotes>
 
     <!-- Build and symbols -->

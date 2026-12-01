@@ -152,9 +152,46 @@ if (choice is not null)
 - `PaletteChoice.FromHex(hex)` finds the closest cell + slider combination. It returns `null` if the closest one is more than 12 apart (RGB distance). Then no cell is checked and the sliders stay neutral.
 - `OnPaletteChoiceChanged` (optional) is called each time the state changes while the palette is open.
 
+## Custom color bar
+
+An optional bar of the user's own colors under the Material palette, shown or hidden with a chevron button. It is **off by default** and only applies to the default palette (it is ignored when `MyColorPallet` is set).
+
+- Click a color of the bar: it is selected and the palette closes.
+- Click an empty slot: it gets a black inner border and the cursor becomes a pipette. Click a palette color (adjusted by the sliders, if any) to put it in the slot; the palette stays open. Click the slot again, or press Escape, to cancel.
+- Click the trash, then the colors to delete (the slot shows a checkerboard on hover). Click the trash again to stop. Palette colors are still selected as usual.
+
+The bar has one slot per palette column (19). The list keeps the positions: an empty slot is `null`. On small screens the bar wraps on two rows.
+
+```csharp
+private string color = "#2196F3";
+private IReadOnlyList<string?>? customColors = ["#F44336", null, "#2196F3"]; // stored with the user's settings
+
+var parameters = new ColorPickerParameters
+{
+    ColorSelected = color,
+    ShowCustomColorBar = true,       // shows the chevrons
+    CustomColorBarExpanded = true,   // bar open when the palette opens (default: false)
+    CustomColors = customColors,     // padded or truncated to 19 slots
+};
+
+var result = await ColorPickerService.ShowColorPickerResult(parameters);
+color = result.Hex;
+customColors = result.CustomColors; // also returned when the user cancels
+```
+
+- `ShowColorPickerResult` returns a `ColorPickerResult(Hex, PaletteChoice, CustomColors)`. `CustomColors` is `null` when the bar is not enabled.
+- `OnCustomColorsChanged` (optional) is called with a new list each time a color is added or removed, to save it while the palette is open.
+
 ## <a name="ReleaseNotes"></a>Release Notes
 
-<details open="open"><summary>Version 4.5.0</summary>
+<details open="open"><summary>Version 4.6.0</summary>
+
+>- Optional custom color bar under the Material palette (`ShowCustomColorBar`, `CustomColorBarExpanded`, `CustomColors`, `OnCustomColorsChanged`), off by default
+>- `IColorPickerService` gains `ShowColorPickerResult`, which returns the color, the palette state and the custom colors (default implementation provided: no change needed in custom implementations)
+>- On screens narrower than 354px, the palette with the intensity slider now shrinks to fit the screen
+</details>
+
+<details><summary>Version 4.5.0</summary>
 
 >- Optional Intensity and Hue sliders (`ShowIntensitySlider`, `ShowHueSlider`), off by default
 >- `PaletteChoice` state, `ShowPaletteChoice`, `FromHex` and JSON persistence to restore the palette exactly

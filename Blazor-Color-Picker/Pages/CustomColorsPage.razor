@@ -1,0 +1,124 @@
+@page "/custom-colors"
+@using BlazorColorPicker
+@using System.Text.Json
+
+@inject IColorPickerService ColorPickerService
+
+<PageTitle>Custom colors</PageTitle>
+
+<h1>Custom color bar</h1>
+
+<p>
+	A bar of the user's own colors under the Material palette, shown or hidden with the chevrons.
+</p>
+<ul>
+	<li>Click a color of the bar to select it.</li>
+	<li>Click an empty slot: it gets a black border and the cursor becomes a pipette. Click a palette color to put it in the slot. Click the slot again (or press Escape) to cancel.</li>
+	<li>Click the trash, then the colors to delete. Click the trash again to stop. Palette colors are still selected as usual.</li>
+</ul>
+<p>
+	<small>The bar is only available with the default Material palette (not with <code>MyColorPallet</code>). It has one slot per palette column (19); an empty slot is <code>null</code>.</small>
+</p>
+
+<div class="mb-2">
+	<div class="form-check form-check-inline">
+		<input class="form-check-input" type="checkbox" id="barExpanded" @bind="barExpanded" />
+		<label class="form-check-label" for="barExpanded">Bar open by default</label>
+	</div>
+	<div class="form-check form-check-inline">
+		<input class="form-check-input" type="checkbox" id="barIntensity" @bind="showIntensitySlider" />
+		<label class="form-check-label" for="barIntensity">Intensity slider</label>
+	</div>
+	<div class="form-check form-check-inline">
+		<input class="form-check-input" type="checkbox" id="barHue" @bind="showHueSlider" />
+		<label class="form-check-label" for="barHue">Hue slider</label>
+	</div>
+</div>
+
+<button class="btn btn-primary" @onclick="OpenModal">
+	<div style="background-color:@color" class="buttonColor"></div> Select a color
+</button>
+<button class="btn btn-outline-secondary ms-2" @onclick="Reset">Reset the custom colors</button>
+
+<div class="mt-2"><small>Stored custom colors: <code>@JsonSerializer.Serialize(customColors)</code></small></div>
+
+<h2 class="mt-4">Usage</h2>
+
+<CodeBlock @key="Code" Language="CodeLanguage.CSharp" Code="@Code" />
+
+<p>
+	<small>
+		<code>ShowColorPickerResult</code> returns the color and the custom colors, also when the user cancels.
+		To save each change while the palette is open (for example in the local storage), use <code>OnCustomColorsChanged</code>.
+	</small>
+</p>
+
+<CodeBlock Language="CodeLanguage.CSharp"
+		   Code=@(@"
+var parameters = new ColorPickerParameters
+{
+	ColorSelected = color,
+	ShowCustomColorBar = true,
+	CustomColors = customColors,
+	OnCustomColorsChanged = list => customColors = list,
+};
+
+color = await ColorPickerService.ShowColorPicker(parameters);
+") />
+
+@code {
+	private static readonly string?[] DefaultCustomColors =
+	[
+		"#EE534F", "#EC407A", "#AB47BC", "#7E57C2", "#5C6BC0", "#42A5F6", "#29B6F6",
+		"#26C6DA", "#26A69A", "#66BB6A", "#9CCC65", "#D4E157",
+	];
+
+	private string color = "#42A5F6";
+	private IReadOnlyList<string?>? customColors = DefaultCustomColors;
+	private bool barExpanded = true;
+	private bool showIntensitySlider = true;
+	private bool showHueSlider = true;
+
+	private static string Bool(bool value) => value ? "true" : "false";
+
+	private string Code => $@"
+private string color = ""#42A5F6"";
+private IReadOnlyList<string?>? customColors = [""#EE534F"", ""#EC407A"", /* ... */];
+
+private async Task OpenModal()
+{{
+	var parameters = new ColorPickerParameters
+	{{
+		ColorSelected = color,
+		ShowIntensitySlider = {Bool(showIntensitySlider)},
+		ShowHueSlider = {Bool(showHueSlider)},
+		ShowCustomColorBar = true,
+		CustomColorBarExpanded = {Bool(barExpanded)},
+		CustomColors = customColors,
+	}};
+
+	var result = await ColorPickerService.ShowColorPickerResult(parameters);
+	color = result.Hex;
+	customColors = result.CustomColors; // store it with the user's settings
+}}
+";
+
+	private async Task OpenModal()
+	{
+		var parameters = new ColorPickerParameters
+		{
+			ColorSelected = color,
+			ShowIntensitySlider = showIntensitySlider,
+			ShowHueSlider = showHueSlider,
+			ShowCustomColorBar = true,
+			CustomColorBarExpanded = barExpanded,
+			CustomColors = customColors,
+		};
+
+		var result = await ColorPickerService.ShowColorPickerResult(parameters);
+		color = result.Hex;
+		customColors = result.CustomColors;
+	}
+
+	private void Reset() => customColors = DefaultCustomColors;
+}
